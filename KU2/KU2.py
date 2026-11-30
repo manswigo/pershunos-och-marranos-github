@@ -131,29 +131,36 @@ def rita_kraft_delta_diagram(F0, cs, ck):
 
 dw = 1 #beror på skruv
 dh = 1 #beror på dkuv, skruvdiameter inre
+E_standard = 210e9
 Es = 210e9 #E_modul skruv
 Ek = 210e9 #E-modul hylsa
-A_skruv = 1 #Area skruv
-A_ekv = 1 #Tvärsnittsarea hyla/hål för skruv
 Ls = 1 #Längd skruv som är belastad
-Lk = tf*2 #längd hylsa, blir 2 gånger pga se bild
 F0 = 100 #N
-d1 = 1 #skuvens radie, ta från diagram. 
+d1 = 1 #skuvens nominella diameter, ta från diagram. 
+d2 = 1 #skruvens inre diameter, ta från diagram
+Lk = 2*tf #klämlängd, se bild i intruktion
+l2 = 0.050  #gängade längden inom klämlängden, ändra beroende på skruv
+l1 = Lk - l2          # Ogängades skaftlängden
 
 
-x = (Lk*dw/(Lk+dw)**2)**(1/3)
+x = (Lk*dw/(Lk+dw)**2)**(1/3) #enligt boken för genomgående skruv
 
-if bf > (Lk + dw):   #om sats för att beräkna a_ekv enligt boken. 
-    A_ekv = (np.pi/4)*(dw**2-dh**2) + (np.pi/8)*Lk*dw*((x+1)**2 - 1)
-elif bf < (Lk+dw):
-    A_ekv = (np.pi/4)*(dw**2-dh**2) + (np.pi/8)*(bf-dw)*dw*((x+1)**2-1)
-else:
+
+if bf <= dw:
     A_ekv = (np.pi/4)*(bf**2 - dh**2)
+elif bf < (Lk + dw):
+    A_ekv = (np.pi/4)*(dw**2 - dh**2) + (np.pi/8)*(bf - dw)*dw*((x + 1)**2 - 1)
+else:  # bf >= Lk + dw
+    A_ekv = (np.pi/4)*(dw**2 - dh**2) + (np.pi/8)*Lk*dw*((x + 1)**2 - 1)
 
 
-A_skruv = np.pi*d1**2/4
+A_skruv = (np.pi*d1**2)/4  #Nominell tvärsnittarea
+A_skruv_inre = (np.pi*d2**2)/4   #inre tvärsnittsarea
+delta_huvud = 0.4*d1/(E_standard*A_skruv)   #Deformation enligt VDI
+delta_mutter = 0.5*d1/(E_standard*A_skruv_inre) + 0.4*d1/(E_standard*A_skruv)   #deformation enligt vdi
 
+cs_inverse = l1/(E_standard*A_skruv) + l2/(E_standard*A_skruv_inre) + delta_huvud + delta_mutter  #Deformationen av skruven (delta_S)
 
-cs = (Es * A_skruv) / Ls
-ck = (Ek * A_ekv) / Lk
+cs = 1/cs_inverse  #skruv styvhet
+ck = (Ek * A_ekv) / Lk     #Hylsa styvhet. 
 rita_kraft_delta_diagram(F0, cs, ck)
