@@ -129,15 +129,14 @@ def rita_kraft_delta_diagram(F0, cs, ck):
     plt.show()
 
 
-dw = 1 #beror på skruv
-dh = 1 #beror på dkuv, skruvdiameter inre
+dw = 0.04275 #beror på skruv
+dh = 0.033 #beror på dkuv, skruvdiameter inre
 E_standard = 210e9
 Es = 210e9 #E_modul skruv
 Ek = 210e9 #E-modul hylsa
-Ls = 1 #Längd skruv som är belastad
 F0 = 100 #N
-d1 = 1 #skuvens nominella diameter, ta från diagram. 
-d2 = 1 #skruvens inre diameter, ta från diagram
+d1 = 0.03 #skuvens nominella diameter, ta från diagram. 
+d2 = 0.026211 #skruvens inre diameter, ta från diagram
 Lk = 2*tf #klämlängd, se bild i intruktion
 l2 = 0.050  #gängade längden inom klämlängden, ändra beroende på skruv
 l1 = Lk - l2          # Ogängades skaftlängden
@@ -163,4 +162,43 @@ cs_inverse = l1/(E_standard*A_skruv) + l2/(E_standard*A_skruv_inre) + delta_huvu
 
 cs = 1/cs_inverse  #skruv styvhet
 ck = (Ek * A_ekv) / Lk     #Hylsa styvhet. 
-rita_kraft_delta_diagram(F0, cs, ck)
+#rita_kraft_delta_diagram(F0, cs, ck)
+
+#För att undvika gladd vill vi ha Fk>0  
+
+#Lastfaktor
+phi = ck/(cs+ck)
+
+F_0_min = phi * Fn_drag_max #Beräkning av förspänning utan sättning
+print("minsta förspänning", F_0_min * 1e-3, "kN")
+
+#Kontaktytor!
+#skruvskalle - bricka
+#Bricka - övre fläns
+#övre fläns - undre fläns
+#undre fläns - bricka
+#bricka - mutter
+#gängkontakt
+
+#H = 4 Ra
+#kategori 5, (tryckbrickor, anliggningsytor)
+#0.4-1.6 Ra, väljer att använda Ra = 1.6 mikrometer (mer säkerhet)
+#detta ger H = 6.5 mikrometer
+
+
+# Total plastisk sättning i meter
+#använder sättningen för axialbelastning, pga beräknar för förspänningen
+delta_pl = (4e-6 + (2e-6)*5)  # [m]
+
+# Sättningskompenserad förspänningskraft 
+F_0_ny = F_0_min + delta_pl * (ck * cs) / (ck + cs)
+print("Nödvändig förspänning inklusive sättning (F_0_ny):", F_0_ny * 1e-3, "kN")
+
+
+
+def Atdragningmoment(F, P, my, d_medel, my_b, r_m):
+    M = F*(0.16*P + 0.58*my*d_medel + my_b*r_m)
+    return M
+
+
+
