@@ -56,10 +56,10 @@ Fn_tryck = sig_tot_bak * Aseg
 Fn_drag = sig_tot_fram * Aseg
 Fn_tryck_max = max(Fn_tryck)
 Fn_drag_max = max(Fn_drag)
-print(Fn_tryck_max*10e-3, 'kN', Fn_drag_max*10e-3, 'kN')
+print(Fn_tryck_max*1e-3, 'kN', Fn_drag_max*1e-3, 'kN')
 
 
-
+"""
 def f_delta(skruv, hylsa, d0):
     Eskruv = skruv[0]
     Askruv = skruv[1]
@@ -79,3 +79,81 @@ def f_delta(skruv, hylsa, d0):
     return(cs, ck)
 f_delta([210*10**9, 1, 1], [210*10**9, 1, 0.8], 0.2)
 
+"""
+
+import matplotlib.pyplot as plt
+
+def rita_kraft_delta_diagram(F0, cs, ck):
+    
+
+    # Beräkna skärningspunkt och startpunkt för ck
+    x_mote = F0 / cs
+    x_k = x_mote + (F0 / ck)
+
+    plt.figure(figsize=(6, 4.5))
+
+    # Rita styvhetslinjerna (c_s och c_k)
+    plt.plot([0, x_mote * 1.2], [0, F0 * 1.2], color="red", linewidth=2, label="$c_s$")
+    x_topp_ck = x_k - (F0 * 1.2) / ck
+    plt.plot([x_k, x_topp_ck], [0, F0 * 1.2], color="navy", linewidth=2, label="$c_k$")
+
+    # Rita de tre axlarna (F_s, F_k och delta-axeln)
+    plt.plot([0, 0], [0, F0 * 1.3], color="red", linewidth=1.5)
+    plt.plot([x_k, x_k], [0, F0 * 1.3], color="navy", linewidth=1.5)
+    plt.plot([0, x_k * 1.2], [0, 0], color="black", linewidth=1.5)
+
+    # Vertikal och horisontell linje genom skärningspunkten
+    plt.plot([x_mote, x_mote], [0, F0], color="gray", linestyle="--", linewidth=1)
+    plt.plot([0, x_k * 1.2], [F0, F0], color="black", linewidth=1)
+
+    # Skärningspunkten
+    plt.plot(x_mote, F0, "o", color="lightblue", markeredgecolor="black", zorder=5)
+
+    # Måttlinje längst ner
+    y_matt = -0.25 * F0  #Varr vi vill ha måttlinjen
+    plt.plot([0, 0], [y_matt - 0.03 * F0, 0], color="black", linewidth=1)  #Plottar sidolinjerna
+    plt.plot([x_k, x_k], [y_matt - 0.03 * F0, 0], color="black", linewidth=1)
+    plt.plot([0, x_k], [y_matt, y_matt], color="black", linewidth=1)   #plottar horisontella linjen
+    plt.plot(0, y_matt, "<", color="black")
+    plt.plot(x_k, y_matt, ">", color="black")  #plottar pilarna
+    plt.text(x_k / 2, y_matt + 0.03 * F0, "$\\delta_{0s} + |\\delta_{0k}|$", ha="center", va="bottom", fontsize=11)   #PLottar text
+
+    # Etiketter
+    plt.text(-0.03 * x_k, F0, "$F_0$", ha="right", va="center", fontsize=12)
+    plt.text(0, F0 * 1.33, "$F_s$", ha="center", fontsize=12)
+    plt.text(x_k, F0 * 1.33, "$F_k$", ha="center", fontsize=12)
+    plt.text(x_k * 1.22, 0, "$\\delta$", va="center", fontsize=12)
+
+    plt.legend()
+    plt.axis("off")
+    plt.show()
+
+
+dw = 1 #beror på skruv
+dh = 1 #beror på dkuv, skruvdiameter inre
+Es = 210e9 #E_modul skruv
+Ek = 210e9 #E-modul hylsa
+A_skruv = 1 #Area skruv
+A_ekv = 1 #Tvärsnittsarea hyla/hål för skruv
+Ls = 1 #Längd skruv som är belastad
+Lk = tf*2 #längd hylsa, blir 2 gånger pga se bild
+F0 = 100 #N
+d1 = 1 #skuvens radie, ta från diagram. 
+
+
+x = (Lk*dw/(Lk+dw)**2)**(1/3)
+
+if bf > (Lk + dw):   #om sats för att beräkna a_ekv enligt boken. 
+    A_ekv = (np.pi/4)*(dw**2-dh**2) + (np.pi/8)*Lk*dw*((x+1)**2 - 1)
+elif bf < (Lk+dw):
+    A_ekv = (np.pi/4)*(dw**2-dh**2) + (np.pi/8)*(bf-dw)*dw*((x+1)**2-1)
+else:
+    A_ekv = (np.pi/4)*(bf**2 - dh**2)
+
+
+A_skruv = np.pi*d1**2/4
+
+
+cs = (Es * A_skruv) / Ls
+ck = (Ek * A_ekv) / Lk
+rita_kraft_delta_diagram(F0, cs, ck)
