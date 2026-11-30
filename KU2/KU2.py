@@ -146,7 +146,7 @@ l1 = Lk - l2          # Ogängades skaftlängden
 x = (Lk*dw/(Lk+dw)**2)**(1/3) #enligt boken för genomgående skruv
 
 
-if bf <= dw:
+if bf <= dw:  #if sats för rätt fall av beräkning för tvärsnittsarean, enligt boken. 
     A_ekv = (np.pi/4)*(bf**2 - dh**2)
 elif bf < (Lk + dw):
     A_ekv = (np.pi/4)*(dw**2 - dh**2) + (np.pi/8)*(bf - dw)*dw*((x + 1)**2 - 1)
