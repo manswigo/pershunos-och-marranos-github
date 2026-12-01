@@ -11,9 +11,9 @@ Cpteoretisk = 16/27
 Ct = 0.8 #Trust koefficient
 k = 1 
 h = 56.5 #Höjd torn [m]
-Rtorn = 3.25 #[m]
+Rtorn = 7.5/2 #[m]
 dd = 2*Rtorn #Delningsdiamater [m]
-nb = 100 #Antal skruvar [st]
+nb = 100.00 #Antal skruvar [st]
 Td = 199.38 #Turbindiameter [m]
 Pmax = 10e6 #Max effekt [W]
 tf = 175e-3 #Flänstjocklek [m]
@@ -26,7 +26,7 @@ g = 9.82 #[m/s^2]
 Di = 2*Rtorn + bf #Innerdiameter [m]
 Do = Di + 2*tfl #Ytterdiameter [m]
 As = np.pi*(Do**2 - Di**2)/4 #Tvärsnittsarea [m^2]
-Ws = np.pi*(Do**4 - Di**4)/(32*Do) #Böjmotstånd [m^3]
+Ws = np.pi*(Do**4 - Di**4)/(32*Do) #Böjmotstånd [m^3]   
 Mtot = (Mt + Mn + 3*Mtb) #Kraftverketstotala massa [m]
 N = Mtot*g #Normalspänning [Pa]
 
@@ -34,7 +34,7 @@ N = Mtot*g #Normalspänning [Pa]
 A = (np.pi*Td**2)/4
 Pturbin = 0.5*rho*A*Cpteoretisk*(vind**3)
 Pmark = Pmax*(Cp/Cpteoretisk)
-vmark = (Pmark/(0.5*rho*A*Cp))**(1/3) #Märkvind
+vmark = (Pmax/(0.5*rho*A*Cp))**(1/3) #Märkvind
 Ftryck_mark = 0.5*rho*Ct*A*vmark**2 #Märktryck, beror på märkvind
 Ftryck = np.array([])
 for v in vind:  #Bestämmer tryck beroende på vind
@@ -56,7 +56,12 @@ Fn_tryck = sig_tot_bak * Aseg
 Fn_drag = sig_tot_fram * Aseg
 Fn_tryck_max = max(Fn_tryck)
 Fn_drag_max = max(Fn_drag)
-print(Fn_tryck_max*1e-3, 'kN', Fn_drag_max*1e-3, 'kN')
+print(Fn_tryck_max*1e-3, 'kN', Fn_drag_max*1e-3, 'kN')   #real
+
+Fn_drag_teori = (Ftryck_mark*h/Ws - sig_n)*Aseg
+print(Fn_drag_teori*1e-3, "kN")  #Teoretiska högsta
+#koden tar största värdet som faktiskt finns i datan, istället för det teoretiska högsta
+#det teoretiska högsta används enbart om en mätpunkt råkar träffa märkvinden exakt. 
 
 
 """
@@ -138,25 +143,27 @@ F0 = 100 #N
 d1 = 0.03 #skuvens nominella diameter, ta från diagram. 
 d2 = 0.026211 #skruvens inre diameter, ta från diagram
 Lk = 2*tf #klämlängd, se bild i intruktion
-l2 = 0.050  #gängade längden inom klämlängden, ändra beroende på skruv
+l2 = 0.035  #gängade längden inom klämlängden, ändra beroende på skruv
 l1 = Lk - l2          # Ogängades skaftlängden
 
 
-x = (Lk*dw/(Lk+dw)**2)**(1/3) #enligt boken för genomgående skruv
+x1 = (Lk*dw/(Lk+dw)**2)**(1/3) #enligt boken för genomgående skruv
+x2 = (Lk*dw/bf**2)**(1/3)
 
 
 if bf <= dw:  #if sats för rätt fall av beräkning för tvärsnittsarean, enligt boken. 
     A_ekv = (np.pi/4)*(bf**2 - dh**2)
 elif bf < (Lk + dw):
-    A_ekv = (np.pi/4)*(dw**2 - dh**2) + (np.pi/8)*(bf - dw)*dw*((x + 1)**2 - 1)
+    A_ekv = (np.pi/4)*(dw**2 - dh**2) + (np.pi/8)*(bf - dw)*dw*((x2 + 1)**2 - 1)
 else:  # bf >= Lk + dw
-    A_ekv = (np.pi/4)*(dw**2 - dh**2) + (np.pi/8)*Lk*dw*((x + 1)**2 - 1)
+    A_ekv = (np.pi/4)*(dw**2 - dh**2) + (np.pi/8)*Lk*dw*((x1 + 1)**2 - 1)
 
 
 A_skruv = (np.pi*d1**2)/4  #Nominell tvärsnittarea
 A_skruv_inre = (np.pi*d2**2)/4   #inre tvärsnittsarea
 delta_huvud = 0.4*d1/(E_standard*A_skruv)   #Deformation enligt VDI
 delta_mutter = 0.5*d1/(E_standard*A_skruv_inre) + 0.4*d1/(E_standard*A_skruv)   #deformation enligt vdi
+
 
 cs_inverse = l1/(E_standard*A_skruv) + l2/(E_standard*A_skruv_inre) + delta_huvud + delta_mutter  #Deformationen av skruven (delta_S)
 
@@ -168,6 +175,7 @@ ck = (Ek * A_ekv) / Lk     #Hylsa styvhet.
 
 #Lastfaktor
 phi = ck/(cs+ck)
+phi2 = cs/(cs+ck) #real
 
 F_0_min = phi * Fn_drag_max #Beräkning av förspänning utan sättning
 print("minsta förspänning", F_0_min * 1e-3, "kN")
@@ -195,10 +203,59 @@ F_0_ny = F_0_min + delta_pl * (ck * cs) / (ck + cs)
 print("Nödvändig förspänning inklusive sättning (F_0_ny):", F_0_ny * 1e-3, "kN")
 
 
+# P tas från tabell, friktion ifrån instruktioner, d medel tabell, rm = d_medel/2
+#testas med M30 skruv först. 
+
+my_min = 0.12
+my_max = 0.20
+
+my_b_min = 0.10
+my_b_max = 0.20
+P_skruv = 0.0035
+d_medel = 0.027727
+r_m = d_medel / 2
 
 def Atdragningmoment(F, P, my, d_medel, my_b, r_m):
     M = F*(0.16*P + 0.58*my*d_medel + my_b*r_m)
     return M
+
+moment_min = Atdragningmoment(F_0_ny, P_skruv, my_min, d_medel, my_b_min, r_m)
+moment_max = Atdragningmoment(F_0_ny, P_skruv, my_max, d_medel, my_b_max, r_m)
+
+print("åtdragningsmoment med minst friktion", moment_min)
+print("åtragningmoment med högst friktion", moment_max)
+
+
+
+def low_friktion(P, my_f, d_medel, my_b_f, r_m):
+
+    F_0_max = moment_max/(0.16*P + 0.58*my_f*d_medel + my_b_f*r_m)
+    return F_0_max
+
+F_0_secret = low_friktion(P_skruv, my_min/2, d_medel, my_b_min/2, r_m)
+
+print("f secret", F_0_secret * 1e-3, "kN")
+
+
+Fs = F_0_ny + (phi2)*Fn_drag_max
+
+A_skruvtvär = np.pi*((d_medel + d2)**2)/16
+
+sigma_s = Fs/A_skruvtvär
+hallfklass_kvot = 0.8
+sigma_b = 800e6
+sigma_flyt = hallfklass_kvot*sigma_b
+
+
+if sigma_s > sigma_flyt: #pga flytning
+    print("nej den håller ej", sigma_s * 1e-3, sigma_flyt * 1e-3)
+else:
+    print("ja den håller")
+
+sigma_a = (Fn_drag_max - sig_n * Aseg ) /A_skruvtvär
+
+
+
 
 
 
