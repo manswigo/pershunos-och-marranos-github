@@ -58,6 +58,10 @@ Fn_tryck_max = max(Fn_tryck)
 Fn_drag_max = max(Fn_drag)
 print(Fn_tryck_max*1e-3, 'kN', Fn_drag_max*1e-3, 'kN')   #real
 
+#Eftersom indatan består av diskreta mätpunkter under 10 minuter råkar ingen enskild datapunkt träffa v_märk på decimalen. 
+# Den närmaste mätpunkten ligger strax under eller strax över v_märk.
+# vilket ger en tryckkraft och därmed draglast per skruv som är cirka 1kN lägre än det teoretiska maxvärdet vid exakt V_märk
+
 Fn_drag_teori = (Ftryck_mark*h/Ws - sig_n)*Aseg
 print(Fn_drag_teori*1e-3, "kN")  #Teoretiska högsta
 #koden tar största värdet som faktiskt finns i datan, istället för det teoretiska högsta
@@ -201,7 +205,7 @@ delta_pl = (4e-6 + (2e-6)*5)  # [m]
 # Sättningskompenserad förspänningskraft 
 F_0_ny = F_0_min + delta_pl * (ck * cs) / (ck + cs)
 print("Nödvändig förspänning inklusive sättning (F_0_ny):", F_0_ny * 1e-3, "kN")
-
+rita_kraft_delta_diagram(F_0_ny, cs, ck)
 
 # P tas från tabell, friktion ifrån instruktioner, d medel tabell, rm = d_medel/2
 #testas med M30 skruv först. 
@@ -226,7 +230,6 @@ print("åtdragningsmoment med minst friktion", moment_min)
 print("åtragningmoment med högst friktion", moment_max)
 
 
-
 def low_friktion(P, my_f, d_medel, my_b_f, r_m):
 
     F_0_max = moment_max/(0.16*P + 0.58*my_f*d_medel + my_b_f*r_m)
@@ -248,11 +251,29 @@ sigma_flyt = hallfklass_kvot*sigma_b
 
 
 if sigma_s > sigma_flyt: #pga flytning
-    print("nej den håller ej", sigma_s * 1e-3, sigma_flyt * 1e-3)
+    print("nej den håller ej", sigma_s * 1e-6, "MPa", sigma_flyt * 1e-6, "MPa")
 else:
-    print("ja den håller")
+    print("ja den håller", sigma_s * 1e-6, "MPa", sigma_flyt * 1e-6, "MPa")
 
-sigma_a = (Fn_drag_max - sig_n * Aseg ) /A_skruvtvär
+
+#utgå ifrån ekvation 2.21 i boken
+#vi får då 
+#deltaFs = phi2 * delta Fn
+
+delta_Fn = max(Fn_drag) - min(Fn_drag)   #som formel ovan
+
+delta_fs = delta_Fn * phi2   #skillnaden mellan högsta och lägsta skurvkraften
+
+sigma_a = delta_fs /(2*A_skruvtvär )  #amplitudspänningen
+
+print("Spänningsamplitud sigma_a:", sigma_a * 1e-6, "MPa")
+
+sigma_a_till = 30e6  #tillåten spänningsamplitud enligt uppgift
+
+if sigma_a > sigma_a_till: #pga flytning
+    print("nej den håller ej", sigma_a * 1e-6, "MPa", sigma_a_till * 1e-6, "MPa")
+else:
+    print("ja den håller", sigma_a * 1e-6, "MPa", sigma_a_till * 1e-6, "MPa")
 
 
 
