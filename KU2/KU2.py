@@ -203,13 +203,13 @@ d_medel = 0.042077   #medeldiameter
 D_A = min(bf, (np.pi * dd) / nb) #Minsta  utrymme, radielt eller tvärled, enligt presentation
 
 x1 = (Lk*dw/(Lk+dw)**2)**(1/3) #enligt boken för genomgående skruv
-x2 = (Lk*dw/bf**2)**(1/3)
+x2 = (Lk*dw/D_A**2)**(1/3)
 
 
 if D_A <= dw:  #if sats för rätt fall av beräkning för tvärsnittsarean, enligt boken. 
-    A_ekv = (np.pi/4)*(bf**2 - dh**2)
+    A_ekv = (np.pi/4)*(D_A**2 - dh**2)
 elif D_A < (Lk + dw):
-    A_ekv = (np.pi/4)*(dw**2 - dh**2) + (np.pi/8)*(bf - dw)*dw*((x2 + 1)**2 - 1)
+    A_ekv = (np.pi/4)*(dw**2 - dh**2) + (np.pi/8)*(D_A - dw)*dw*((x2 + 1)**2 - 1)
 else:  # D_A >= Lk + dw
     A_ekv = (np.pi/4)*(dw**2 - dh**2) + (np.pi/8)*Lk*dw*((x1 + 1)**2 - 1)
 
