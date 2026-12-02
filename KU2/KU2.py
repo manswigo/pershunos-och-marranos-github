@@ -104,11 +104,11 @@ def rita_kraft_delta_diagram(F0, cs, ck):
     # Rita styvhetslinjerna (c_s och c_k)
     plt.plot([0, x_mote * 1.2], [0, F0 * 1.2], color="red", linewidth=2, label="$c_s$")
     x_topp_ck = x_k - (F0 * 1.2) / ck
-    plt.plot([x_k, x_topp_ck], [0, F0 * 1.2], color="navy", linewidth=2, label="$c_k$")
+    plt.plot([x_k, x_topp_ck], [0, F0 * 1.2], color="blue", linewidth=2, label="$c_k$")
 
     # Rita de tre axlarna (F_s, F_k och delta-axeln)
     plt.plot([0, 0], [0, F0 * 1.3], color="red", linewidth=1.5)
-    plt.plot([x_k, x_k], [0, F0 * 1.3], color="navy", linewidth=1.5)
+    plt.plot([x_k, x_k], [0, F0 * 1.3], color="blue", linewidth=1.5)
     plt.plot([0, x_k * 1.2], [0, 0], color="black", linewidth=1.5)
 
     # Vertikal och horisontell linje genom skärningspunkten
