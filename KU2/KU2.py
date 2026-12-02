@@ -45,9 +45,9 @@ for v in vind:  #Bestämmer tryck beroende på vind
 M = h*Ftryck
 
 sig_b = M/Ws
-print(max(sig_b))
+#print(max(sig_b))
 sig_n = N/As
-print((sig_n))
+#print((sig_n))
 
 sig_tot_bak = sig_b + sig_n
 sig_tot_fram = sig_b - sig_n
@@ -138,18 +138,67 @@ def rita_kraft_delta_diagram(F0, cs, ck):
     plt.show()
 
 
-dw = 0.04275 #beror på skruv
-dh = 0.033 #beror på dkuv, skruvdiameter inre
+#indata för skruvar, ändrar beroende för skruv, start M30 klass 8.8
+#det som står här i slutet är den skruven som klarade  kravet. 
+#M30
+"""
+dw = 0.04275 #beror på skruv, anliggningsdiameter
+dh = 0.033 #beror på skruvkuv, håldiameter frigående. 
 E_standard = 210e9
 Es = 210e9 #E_modul skruv
 Ek = 210e9 #E-modul hylsa
 F0 = 100 #N
-d1 = 0.03 #skuvens nominella diameter, ta från diagram. 
-d2 = 0.026211 #skruvens inre diameter, ta från diagram
+d = 0.03 #skuvens nominella diameter (M30 tex), ta från diagram. 
+d1 = 0.026211 #skruvens inre diameter, ta från diagram
 Lk = 2*tf #klämlängd, se bild i intruktion
 l2 = 0.035  #gängade längden inom klämlängden, ändra beroende på skruv
 l1 = Lk - l2          # Ogängades skaftlängden
-
+P_skruv = 0.0035   #Delning
+d_medel = 0.027727   #medeldiameter
+"""
+#M36
+"""
+dw = 0.05111 #beror på skruv, anliggningsdiameter
+dh = 0.039 #beror på skruvkuv, håldiameter frigående. 
+E_standard = 210e9
+Es = 210e9 #E_modul skruv
+Ek = 210e9 #E-modul hylsa
+d = 0.036 #skuvens nominella diameter (M30 tex), ta från diagram. 
+d1 = 0.031670 #skruvens inre diameter, ta från diagram
+Lk = 2*tf #klämlängd, se bild i intruktion
+l2 = d*2 + 0.025  #gängade längden inom klämlängden, ändra beroende på skruv, Formel enligt iso standrard för skruva >200mm
+l1 = Lk - l2          # Ogängades skaftlängden
+P_skruv = 0.004   #Delning
+d_medel = 0.033402   #medeldiameter
+"""
+#M42, håller men är nära. 
+"""
+dw = 0.05995 #beror på skruv, anliggningsdiameter
+dh = 0.045 #beror på skruvkuv, håldiameter frigående. 
+E_standard = 210e9
+Es = 210e9 #E_modul skruv
+Ek = 210e9 #E-modul hylsa
+d = 0.042 #skuvens nominella diameter (M30 tex), ta från diagram. 
+d1 = 0.037129 #skruvens inre diameter, ta från diagram
+Lk = 2*tf #klämlängd, se bild i intruktion
+l2 = d*2 + 0.025  #gängade längden inom klämlängden, ändra beroende på skruv, Formel enligt iso standrard för skruva >200mm
+l1 = Lk - l2          # Ogängades skaftlängden
+P_skruv = 0.0045   #Delning
+d_medel = 0.039077   #medeldiameter
+"""
+#M45
+dw = 0.06470 #beror på skruv, anliggningsdiameter
+dh = 0.048 #beror på skruvkuv, håldiameter frigående. 
+E_standard = 210e9
+Es = 210e9 #E_modul skruv
+Ek = 210e9 #E-modul hylsa
+d = 0.045 #skuvens nominella diameter (M30 tex), ta från diagram. 
+d1 = 0.040129 #skruvens inre diameter, ta från diagram
+Lk = 2*tf #klämlängd, se bild i intruktion
+l2 = d*2 + 0.025  #gängade längden inom klämlängden, ändra beroende på skruv, Formel enligt iso standrard för skruva >200mm
+l1 = Lk - l2          # Ogängades skaftlängden
+P_skruv = 0.0045   #Delning
+d_medel = 0.042077   #medeldiameter
 
 x1 = (Lk*dw/(Lk+dw)**2)**(1/3) #enligt boken för genomgående skruv
 x2 = (Lk*dw/bf**2)**(1/3)
@@ -163,28 +212,29 @@ else:  # bf >= Lk + dw
     A_ekv = (np.pi/4)*(dw**2 - dh**2) + (np.pi/8)*Lk*dw*((x1 + 1)**2 - 1)
 
 
-A_skruv = (np.pi*d1**2)/4  #Nominell tvärsnittarea
-A_skruv_inre = (np.pi*d2**2)/4   #inre tvärsnittsarea
-delta_huvud = 0.4*d1/(E_standard*A_skruv)   #Deformation enligt VDI
-delta_mutter = 0.5*d1/(E_standard*A_skruv_inre) + 0.4*d1/(E_standard*A_skruv)   #deformation enligt vdi
+A_skruv = (np.pi*d**2)/4  #Nominell tvärsnittarea
+A_skruv_inre = (np.pi*d1**2)/4   #inre tvärsnittsarea (gänga)
 
+#delta_huvud = 0.4*d1/(E_standard*A_skruv)   #Deformation enligt VDI
+#delta_mutter = 0.5*d1/(E_standard*A_skruv_inre) + 0.4*d1/(E_standard*A_skruv)   #deformation enligt vdi
+#+ delta_huvud + delta_mutter 
 
-cs_inverse = l1/(E_standard*A_skruv) + l2/(E_standard*A_skruv_inre) + delta_huvud + delta_mutter  #Deformationen av skruven (delta_S)
+cs_inverse = l1/(E_standard*A_skruv) + l2/(E_standard*A_skruv_inre)  #Deformationen av skruven (delta_S), serikopplas, gängad och icke gängad del. 
+#Första är för ogängade delen och dens area, andra är för gängade delen och dens area. 
 
 cs = 1/cs_inverse  #skruv styvhet
 ck = (Ek * A_ekv) / Lk     #Hylsa styvhet. 
-#rita_kraft_delta_diagram(F0, cs, ck)
 
 #För att undvika gladd vill vi ha Fk>0  
 
 #Lastfaktor
 phi = ck/(cs+ck)
-phi2 = cs/(cs+ck) #real
+phi2 = cs/(cs+ck) #faktiskt lastfaktor
 
-F_0_min = phi * Fn_drag_max #Beräkning av förspänning utan sättning
+F_0_min = phi * Fn_drag_max #Beräkning av förspänning utan sättning enligt boken
 print("minsta förspänning", F_0_min * 1e-3, "kN")
 
-#Kontaktytor!
+#Kontaktytor: 
 #skruvskalle - bricka
 #Bricka - övre fläns
 #övre fläns - undre fläns
@@ -198,26 +248,27 @@ print("minsta förspänning", F_0_min * 1e-3, "kN")
 #detta ger H = 6.5 mikrometer
 
 
-# Total plastisk sättning i meter
-#använder sättningen för axialbelastning, pga beräknar för förspänningen
+# Total sättning i meter
+#använder sättningen för endast axialbelastning, pga beräknar för förspänningen
 delta_pl = (4e-6 + (2e-6)*5)  # [m]
 
 # Sättningskompenserad förspänningskraft 
 F_0_ny = F_0_min + delta_pl * (ck * cs) / (ck + cs)
 print("Nödvändig förspänning inklusive sättning (F_0_ny):", F_0_ny * 1e-3, "kN")
-rita_kraft_delta_diagram(F_0_ny, cs, ck)
 
-# P tas från tabell, friktion ifrån instruktioner, d medel tabell, rm = d_medel/2
+rita_kraft_delta_diagram(F_0_ny, cs, ck) #F-delta diagram för förspänningen som behövs. 
+
+# P tas från tabell, friktion ifrån instruktioner, d medel tabell, rm = medelanliggningradie
 #testas med M30 skruv först. 
 
 my_min = 0.12
 my_max = 0.20
-
+#dessa är konstanta
 my_b_min = 0.10
-my_b_max = 0.20
-P_skruv = 0.0035
-d_medel = 0.027727
-r_m = d_medel / 2
+my_b_max = 0.20   
+
+
+r_m = (dw + dh) / 4 #från presentation, anliggningdiameter + frigående hål diameter (medel)
 
 def Atdragningmoment(F, P, my, d_medel, my_b, r_m):
     M = F*(0.16*P + 0.58*my*d_medel + my_b*r_m)
@@ -230,22 +281,22 @@ print("åtdragningsmoment med minst friktion", moment_min)
 print("åtragningmoment med högst friktion", moment_max)
 
 
-def low_friktion(P, my_f, d_medel, my_b_f, r_m):
+def high_friktion(P, my_f, d_medel, my_b_f, r_m):
 
     F_0_max = moment_max/(0.16*P + 0.58*my_f*d_medel + my_b_f*r_m)
     return F_0_max
 
-F_0_secret = low_friktion(P_skruv, my_min/2, d_medel, my_b_min/2, r_m)
+F_0_secret = high_friktion(P_skruv, my_min, d_medel, my_b_min, r_m)  #vad händer om man använder samma högsta moment, med lägre friktion
 
 print("f secret", F_0_secret * 1e-3, "kN")
 
 
-Fs = F_0_ny + (phi2)*Fn_drag_max
+Fs_max = F_0_secret + (phi2)*Fn_drag_max  #Maximala skruvkraften fås ifrån värsta friktionsfallet
 
-A_skruvtvär = np.pi*((d_medel + d2)**2)/16
+A_skruvtvär = np.pi*((d_medel + d1)**2)/16
 
-sigma_s = Fs/A_skruvtvär
-hallfklass_kvot = 0.8
+sigma_s = Fs_max/A_skruvtvär  #skruvens spänning
+hallfklass_kvot = 0.8   #hållfklass
 sigma_b = 800e6
 sigma_flyt = hallfklass_kvot*sigma_b
 
@@ -264,13 +315,13 @@ delta_Fn = max(Fn_drag) - min(Fn_drag)   #som formel ovan
 
 delta_fs = delta_Fn * phi2   #skillnaden mellan högsta och lägsta skurvkraften
 
-sigma_a = delta_fs /(2*A_skruvtvär )  #amplitudspänningen
+sigma_a = delta_fs /(2*A_skruvtvär )  #amplitudspänningen  enligt boken
 
 print("Spänningsamplitud sigma_a:", sigma_a * 1e-6, "MPa")
 
 sigma_a_till = 30e6  #tillåten spänningsamplitud enligt uppgift
 
-if sigma_a > sigma_a_till: #pga flytning
+if sigma_a > sigma_a_till: #pga utmattning
     print("nej den håller ej", sigma_a * 1e-6, "MPa", sigma_a_till * 1e-6, "MPa")
 else:
     print("ja den håller", sigma_a * 1e-6, "MPa", sigma_a_till * 1e-6, "MPa")
