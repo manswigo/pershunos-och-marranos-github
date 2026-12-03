@@ -172,8 +172,8 @@ P_skruv = 0.004   #Delning
 d_medel = 0.033402   #medeldiameter
 """
 #M42, håller men är nära. 
-"""
-dw = 0.05995 #beror på skruv, anliggningsdiameter
+
+'''dw = 0.05995 #beror på skruv, anliggningsdiameter
 dh = 0.045 #beror på skruvkuv, håldiameter frigående. 
 E_standard = 210e9
 Es = 210e9 #E_modul skruv
@@ -184,21 +184,24 @@ Lk = 2*tf #klämlängd, se bild i intruktion
 l2 = d*2 + 0.025  #gängade längden inom klämlängden, ändra beroende på skruv, Formel enligt iso standrard för skruva >200mm
 l1 = Lk - l2          # Ogängades skaftlängden
 P_skruv = 0.0045   #Delning
-d_medel = 0.039077   #medeldiameter
-"""
+d_medel = 0.039077   #medeldiameter'''
+
 #M45
 dw = 0.06470 #beror på skruv, anliggningsdiameter
 dh = 0.048 #beror på skruvkuv, håldiameter frigående. 
 E_standard = 210e9
 Es = 210e9 #E_modul skruv
 Ek = 210e9 #E-modul hylsa
+Ls = 0.4 #Skruvskaftets totala längd
 d = 0.045 #skuvens nominella diameter (M30 tex), ta från diagram. 
 d1 = 0.040129 #skruvens inre diameter, ta från diagram
 Lk = 2*tf #klämlängd, se bild i intruktion
-l2 = d*2 + 0.025  #gängade längden inom klämlängden, ändra beroende på skruv, Formel enligt iso standrard för skruva >200mm
-l1 = Lk - l2          # Ogängades skaftlängden
+lg = d*2 + 0.025  #gängade längden ändra beroende på skruv, Formel enligt iso standrard för skruva >200mm
+l1 = Ls-lg     # Ogängade skaftlängden
+l2 = Lk - l1   #Gängade längden inom klämlängden
 P_skruv = 0.0045   #Delning
 d_medel = 0.042077   #medeldiameter
+
 
 D_A = min(bf, (np.pi * dd) / nb) #Minsta  utrymme, radielt eller tvärled, enligt presentation
 
@@ -217,6 +220,10 @@ else:  # D_A >= Lk + dw
 A_skruv = (np.pi*d**2)/4  #Nominell tvärsnittarea
 A_skruv_inre = (np.pi*d1**2)/4   #inre tvärsnittsarea (gänga)
 
+cg = Es*A_skruv_inre/(l2)
+co = Es*A_skruv/l1
+print("Cgängad(MN/m): ", cg*1e-6, "Cogängad(MN/m): ", co*1e-6)
+
 #delta_huvud = 0.4*d1/(E_standard*A_skruv)   #Deformation enligt VDI
 #delta_mutter = 0.5*d1/(E_standard*A_skruv_inre) + 0.4*d1/(E_standard*A_skruv)   #deformation enligt vdi
 #+ delta_huvud + delta_mutter 
@@ -226,7 +233,7 @@ cs_inverse = l1/(E_standard*A_skruv) + l2/(E_standard*A_skruv_inre)  #Deformatio
 
 cs = 1/cs_inverse  #skruv styvhet
 ck = (Ek * A_ekv) / Lk     #Hylsa styvhet. 
-
+print("systemstyvheter", cs*1e-6, ck*1e-6)
 #För att undvika gladd vill vi ha Fk>0  
 
 #Lastfaktor
