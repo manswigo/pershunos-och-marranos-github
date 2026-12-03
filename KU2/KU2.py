@@ -265,7 +265,6 @@ delta_pl = (4e-6 + (2e-6)*5)  # [m]
 F_0_ny = F_0_min + delta_pl * (ck * cs) / (ck + cs)
 print("Nödvändig förspänning inklusive sättning (F_0_ny):", F_0_ny * 1e-3, "kN")
 
-rita_kraft_delta_diagram(F_0_ny, cs, ck) #F-delta diagram för förspänningen som behövs. 
 
 # P tas från tabell, friktion ifrån instruktioner, d medel tabell, rm = medelanliggningradie
 #testas med M30 skruv först. 
@@ -299,6 +298,7 @@ F_0_secret = high_friktion(P_skruv, my_min, d_medel, my_b_min, r_m)  #vad hände
 
 print("f secret", F_0_secret * 1e-3, "kN")
 
+rita_kraft_delta_diagram(F_0_secret, cs, ck) #F-delta diagram för förspänningen som behövs. 
 
 Fs_max = F_0_secret + (phi2)*Fn_drag_max  #Maximala skruvkraften fås ifrån värsta friktionsfallet
 
