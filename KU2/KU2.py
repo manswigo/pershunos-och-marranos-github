@@ -96,7 +96,7 @@ def rita_kraft_delta_diagram(F0, cs, ck):
     
 
     # Beräkna skärningspunkt och startpunkt för ck
-    x_mote = F0 / cs
+    x_mote = F0 / cs   #deformationer för skruv och hylsa
     x_k = x_mote + (F0 / ck)
 
     plt.figure(figsize=(6, 4.5))
