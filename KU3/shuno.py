@@ -11,8 +11,8 @@ h_rc = 0.29 #höjd till rollcentrum [m]
 v = 59/3.6 #Hastighet i kurvan [m/s]
 R = 65 #Kurvans radie [m]
 phi_mål = np.deg2rad(2.5) #Målvinkel [rad]
-phi_min = np.deg2rad(2.25)
-phi_max = np.deg2rad(2.75)
+phi_max = np.deg2rad(2.25)
+phi_min = np.deg2rad(2.75)
 g = 9.82
 
 Fh = m*g/4
@@ -47,8 +47,9 @@ c_min = delta_Fa/delta_min
 c_mål = delta_Fa/delta_mål
 c_max = delta_Fa/delta_max
 F_max = 0.4*m*g
+F0 = 0.15*m*g
 print(Ffb)
-forcelist_mål = np.array([0, 0.15*m*g, Ffb, Ffs, Ffa, F_max])
+forcelist_mål = np.array([0, F0, Ffb, Ffs, Ffa, F_max])
 delt = np.array(forcelist_mål/c_mål)
 plt.plot(delt, forcelist_mål)
 #plt.plot([delt[1], delt[1]], [0, forcelist_mål[1]], color='gray', linestyle= '--', label= 'F_noll')
@@ -61,29 +62,33 @@ plt.plot(delt[5], forcelist_mål[5], 'o', color='cyan', label='Maximal kraft')
 plt.legend()
 #plt.show()
 
-L0 = 0.4 + delt[1]
+
 di = 0.1
 d = 10e-3
-dy = di + d
-print('delt5', delt[5])
+dy = di + 2*d
+flw = 100e9
+fl = []
 while dy < 0.2:
     d = 10e-3
-    dy = di+d
-    D = di + d/2
+    dy = di+d*2
+    D = di + d
     k = 1 + (5*d/(4*D)) + ((7/8)*(d/D)**2) + (d/D)**3
-    n = ((L0 - delt[5])/(1.25*d)) - 1
 
-    while (G*(d**4))/(8*(D**3)*n) <= c_min or (G*(d**4))/(8*(D**3)*n) >= c_max and (k*8*F_max*D)/(np.pi*(d**3)) > tau_t:
-        d += 0.5e-3
-        dy = di+d
-        D = di + d/2
+    while ((G*(d**4))/(8*(D**3)*n) <= c_min or (G*(d**4))/(8*(D**3)*n) >= c_max) or (k*8*F_max*D)/(np.pi*(d**3)) > tau_t:
         k = 1 + (5*d/(4*D)) + ((7/8)*(d/D)**2) + (d/D)**3
-        n = ((L0 - delt[5])/(1.25*d)) - 1
-        if (G*(d**4))/(8*(D**3)*n) >= c_min and (G*(d**4))/(8*(D**3)*n) <= c_max and (k*8*F_max*D)/(np.pi*(d**3)) < tau_t:
-            break
-        if d > 17e-3:
-            break
-    if (G*(d**4))/(8*(D**3)*n) >= c_min and (G*(d**4))/(8*(D**3)*n) <= c_max and (k*8*F_max*D)/(np.pi*(d**3)) < tau_t:
+        n = 2
+        L0 = 0.4 + (F0 / ((G*(d**4))/(8*(D**3)*n)))
+        while n < np.floor(((L0 - (F_max/((G*(d**4))/(8*(D**3)*n)))/(1.25*d)) - 1)):
+            
+            if (G*(d**4))/(8*(D**3)*n) >= c_min and (G*(d**4))/(8*(D**3)*n) <= c_max and (k*8*F_max*D)/(np.pi*(d**3)) < tau_t:
+                #beräkna massa osv
+                break
+            d += 0.5e-3
+            dy = di+2*d
+            D = di + d
+            k = 1 + (5*d/(4*D)) + ((7/8)*(d/D)**2) + (d/D)**3
+            L0 = 0.4 + (F0 / ((G*(d**4))/(8*(D**3)*n)))
+    if d > 17e-3:
         break
     di += 0.001
 
