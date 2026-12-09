@@ -30,10 +30,17 @@ Fha = sol[0]/2
 Fhb = sol[1]/2
 print(Fha, Fhb)
 
-Ffa = Fha / np.cos(theta)
-Ffb = Fhb / np.cos(theta)
+#Ffa = Fha / np.cos(theta)
+#Ffb = Fhb / np.cos(theta)
 
-delta_Fa = Ffa - Ffs #Kraftökning i ytterhjulet
+#delta_Fa = Ffa - Ffs #Kraftökning i ytterhjulet
+
+
+M_roll_fram = 0.5 * Fc * (h_tp - h_rc) # Krängningsmoment på framaxeln kring RC, 0.5 för att vi vill bara ha en fjäder
+delta_Fa = M_roll_fram / (b * np.cos(theta)) # Kraftökning i ytterfjädern, 
+#b är med pga kraftökningarna och minskningarna på respektive sida morverkar krängningmomentet med f*b/2, alltså F*b = M_roll_fram. 
+Ffa = Ffs + delta_Fa
+Ffb = Ffs - delta_Fa
 
 
 z_min = phi_min*b/2
@@ -66,8 +73,8 @@ plt.legend()
 di = 0.1
 d = 10e-3
 dy = di + 2*d
-flw = 100e9
-fl = []
+flw = 100e9  #Lättaste massa hitils. 
+fl = []   #godkända fjädrar
 while dy < 0.2:
     d = 10e-3
     dy = di+d*2
