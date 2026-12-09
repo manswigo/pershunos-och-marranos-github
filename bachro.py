@@ -70,17 +70,19 @@ plt.legend()
 #plt.show()
 
 
-di = 0.1
-d = 10e-3
-dy = di + 2*d
+di = 0.1 #innerdiameter
+d = 10e-3   #tråddiameter
+dy = di + 2*d  #ytterdiameter
 flw = 100e9  #Lättaste massa hitils. 
 fl = []   #godkända fjädrar
 while dy < 0.2:
     d = 10e-3
     dy = di+d*2
     D = di + d
+    k = 1 + (5*d/(4*D)) + ((7/8)*(d/D)**2) + (d/D)**3
+    n = 2   
     #loopa över alla diametrar för att kunna hitta lättaste fjäder. 
-    while d <= 17e-3 + 1e-9 and dy <= 0.2:
+    while (((G*(d**4))/(8*(D**3)*n) <= c_min or (G*(d**4))/(8*(D**3)*n) >= c_max) or (k*8*F_max*D)/(np.pi*(d**3)) > tau_t) and d <= 17e-3 + 1e-9 and dy <= 0.2: 
         k = 1 + (5*d/(4*D)) + ((7/8)*(d/D)**2) + (d/D)**3  #beräkna korrektionsfaktor
         n = 2   #start varv
         c = (G*(d**4))/(8*(D**3)*n)   #beräkna c för aktuell fjäder. 
@@ -100,13 +102,12 @@ while dy < 0.2:
         d = round(d + 0.5e-3, 6)
         dy = di + 2*d
         D = di + d
+        k = 1 + (5*d/(4*D)) + ((7/8)*(d/D)**2) + (d/D)**3
+        n = 2
     di = round(di + 0.001, 6)
    
     dy = di + 2*10e-3
     
-
-
-
 
 print('Antal godkända fjädrar:', len(fl))
 massa, d, D, di, dy, n, L0, c = min(fl)
