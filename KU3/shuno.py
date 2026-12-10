@@ -18,7 +18,8 @@ g = 9.82
 Fh = m*g/4 #Statisk hjulkraft [N]
 Ffs = Fh/np.cos(theta) #Statisk fjäderkraft [N]
 Fc = (m*v**2)/R #Centrifugalkraft [N]
-
+print('stat. hjul', Fh)
+print('stat, fjäder', Ffs)
 
 
 a = np.array([[1, 1],  
@@ -27,6 +28,8 @@ B = np.array([m*g, -1*Fc*h_rc - Fc*(h_tp-h_rc)]) #Vektor för ekv.sys
 sol = np.linalg.solve(a, B)
 Fha = sol[0]/2 #Hjulkraft för ytterhjul [N]
 Fhb = sol[1]/2 #Hjulkraft för innerhjul [N]
+
+print('dyn. hjul', Fha, Fhb)
 
 #Ffa = Fha / np.cos(theta)
 #Ffb = Fhb / np.cos(theta)
@@ -39,6 +42,8 @@ delta_Fa = M_roll_fram / (b * np.cos(theta)) # Kraftökning i ytterfjädern,
 #b är med pga kraftökningarna och minskningarna på respektive sida morverkar krängningmomentet med f*b/2, alltså F*b = M_roll_fram. 
 Ffa = Ffs + delta_Fa
 Ffb = Ffs - delta_Fa
+
+print('dyn. fjäd', Ffa, Ffb)
 
 
 z_min = phi_min*b/2 #Den vertikala förskjutningen där fjädern fäster i karossen
@@ -72,6 +77,7 @@ d = 10e-3   #tråddiameter
 dy = di + 2*d  #ytterdiameter
 flw = 100e9  #Lättaste massa hitils. 
 fl = []   #godkänd fjäder
+i = 0
 while dy < 0.2: #Loopar över fjäderns tillåtna innerdiametrar
     d = 10e-3 #Börjar med minsta tillåten tråddiameter [m]
     dy = di+d*2 #Ytterdiameter [m]
@@ -79,7 +85,7 @@ while dy < 0.2: #Loopar över fjäderns tillåtna innerdiametrar
     k = 1 + (5*d/(4*D)) + ((7/8)*(d/D)**2) + (d/D)**3 #Korrektionsfaktor för dim. mot plastiering
     n = 2   
     #loopa över alla tråddiametrar för att kunna hitta lättaste fjäder. 
-    while (((G*(d**4))/(8*(D**3)*n) <= c_min or (G*(d**4))/(8*(D**3)*n) >= c_max) or (k*8*F_max*D)/(np.pi*(d**3)) > tau_t) and d <= 17e-3 and dy <= 0.2: 
+    while d <= 17e-3 and dy <= 0.2: 
         k = 1 + (5*d/(4*D)) + ((7/8)*(d/D)**2) + (d/D)**3  #beräkna korrektionsfaktor
         n = 2   #start varv
         c = (G*(d**4))/(8*(D**3)*n)   #beräkna c för aktuell fjäder. 
@@ -92,6 +98,7 @@ while dy < 0.2: #Loopar över fjäderns tillåtna innerdiametrar
                 V = (np.pi*d**2)*l/4 #Fjädervolym [m^3]
                 massa = V*rho #Fjädermassa [kg]
                 if massa < flw: #Jämför fjädermassa med nuvarande lättaste fjäder
+                    i += 1
                     flw = massa #Skriver över lättaste massan
                     fl = [massa, d, D, di, dy, n, L0, c, k] #Skriver över parametrar för lättaste fjädern
             n += 1 #Ökar antal varv
@@ -124,6 +131,11 @@ elif n > (L0 - F_max/c)/(1.25*d) - 1:
 elif L0-F0/c > 0.4:
     print('För lång')
 else:
-    print('PENIS') #Fjädern klarar samtliga krav
+    print('djgheuhetu9hbtu9p') #Fjädern klarar samtliga krav
 
 print(fl)
+
+print(i)
+
+print(c_max)
+print(c_min)
