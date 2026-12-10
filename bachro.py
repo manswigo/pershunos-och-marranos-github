@@ -82,7 +82,7 @@ while dy < 0.2:
     k = 1 + (5*d/(4*D)) + ((7/8)*(d/D)**2) + (d/D)**3
     n = 2   
     #loopa över alla diametrar för att kunna hitta lättaste fjäder. 
-    while (((G*(d**4))/(8*(D**3)*n) <= c_min or (G*(d**4))/(8*(D**3)*n) >= c_max) or (k*8*F_max*D)/(np.pi*(d**3)) > tau_t) and d <= 17e-3 + 1e-9 and dy <= 0.2: 
+    while (((G*(d**4))/(8*(D**3)*n) <= c_min or (G*(d**4))/(8*(D**3)*n) >= c_max) or (k*8*F_max*D)/(np.pi*(d**3)) > tau_t) and d <= 17e-3 and dy <= 0.2: 
         k = 1 + (5*d/(4*D)) + ((7/8)*(d/D)**2) + (d/D)**3  #beräkna korrektionsfaktor
         n = 2   #start varv
         c = (G*(d**4))/(8*(D**3)*n)   #beräkna c för aktuell fjäder. 
@@ -92,10 +92,9 @@ while dy < 0.2:
             if (G*(d**4))/(8*(D**3)*n) >= c_min and (G*(d**4))/(8*(D**3)*n) <= c_max and (k*8*F_max*D)/(np.pi*(d**3)) < tau_t:
                 #beräkna massa osv
                 massa = rho*(np.pi*d**2/4)*np.pi*D*(n+1)
-                fl.append((massa, d, D, di, dy, n, L0, c))
                 if massa < flw:
                     flw = massa
-                
+                    fl = [massa, d, D, di, dy, n, L0, c]
             n += 1
             c = (G*(d**4))/(8*(D**3)*n)
             L0 = 0.4 + (F0/c)
@@ -109,8 +108,7 @@ while dy < 0.2:
     dy = di + 2*10e-3
     
 
-print('Antal godkända fjädrar:', len(fl))
-massa, d, D, di, dy, n, L0, c = min(fl)
+
 k = 1 + (5*d/(4*D)) + ((7/8)*(d/D)**2) + (d/D)**3
 print('Lättaste fjädern:')
 print('d [mm]:', d*1e3, 'D [mm]:', D*1e3, 'di [mm]:', di*1e3, 'dy [mm]:', dy*1e3)
