@@ -67,7 +67,7 @@ plt.plot(delt[3], forcelist_mål[3], 'o', color='green', label='Statisk kraft')
 plt.plot(delt[4], forcelist_mål[4], 'o', color='pink', label='Kurvkraft')
 plt.plot(delt[5], forcelist_mål[5], 'o', color='cyan', label='Maximal kraft')
 plt.legend()
-#plt.show()
+plt.show()
 
 
 di = 0.1 #innerdiameter
@@ -86,21 +86,21 @@ while dy < 0.2:
         k = 1 + (5*d/(4*D)) + ((7/8)*(d/D)**2) + (d/D)**3  #beräkna korrektionsfaktor
         n = 2   #start varv
         c = (G*(d**4))/(8*(D**3)*n)   #beräkna c för aktuell fjäder. 
-        L0 = 0.4 + (F0 / c)     #beräkna längd för aktuell fjäder. 
-        while n < (L0 - F_max/c)/(1.25*d) - 1:  #Villkor för frigång omskrivet för antalet varv. 
-            
-            if (G*(d**4))/(8*(D**3)*n) >= c_min and (G*(d**4))/(8*(D**3)*n) <= c_max and (k*8*F_max*D)/(np.pi*(d**3)) < tau_t and L0 < 2.6*D:
+        L0max = 0.4 + (F0 / c)     #beräkna längd för aktuell fjäder. 
+        while n < (L0max - F_max/c)/(1.25*d) - 1:  #Villkor för frigång omskrivet för antalet varv. 
+            L0 = 1.25*(n+1)*d + F_max/c
+            if (G*(d**4))/(8*(D**3)*n) >= c_min and (G*(d**4))/(8*(D**3)*n) <= c_max and (k*8*F_max*D)/(np.pi*(d**3)) < tau_t and L0 <= L0max and L0 < 2.6*D:
                 #beräkna massa osv
                 p = (L0-2*d)/(n)
-                l = n*(np.sqrt((np.pi*D)**2 + p**2))
+                l = (n + 1)*(np.sqrt((np.pi*D)**2 + p**2))
                 V = (np.pi*d**2)*l/4
                 massa = V*rho
                 if massa < flw:
                     flw = massa
-                    fl = [massa, d, D, di, dy, n, L0, c]
+                    fl = [massa, d, D, di, dy, n, L0, c, k]
             n += 1
             c = (G*(d**4))/(8*(D**3)*n)
-            L0 = 0.4 + (F0/c)
+            L0max = 0.4 + (F0/c)
         d = round(d + 0.5e-3, 6)
         dy = di + 2*d
         D = di + d
@@ -112,18 +112,22 @@ while dy < 0.2:
 
 print('vikt: ', flw, 'parametrar', fl)
 
-massa, d, D, di, dy, n, L0, c = fl
+massa, d, D, di, dy, n, L0, c, k = fl
 
 if L0 > 2.6*D:
     print('knäcker')
-elif di < 100:
+elif di < 0.1:
     print('för liten')
-elif dy > 200:
+elif dy > 0.2:
     print('för stor')
 elif (k*8*F_max*D)/(np.pi*(d**3)) > tau_t:
     print('plasticerar')
 elif n > (L0 - F_max/c)/(1.25*d) - 1:
     print('bottnar')
+elif L0-F0/c > 0.4:
+    print('För lång')
+else:
+    print('PENIS')
 
 
 
