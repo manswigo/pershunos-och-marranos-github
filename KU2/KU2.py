@@ -196,9 +196,9 @@ Ls = 0.4 #Skruvskaftets totala längd
 d = 0.045 #skuvens nominella diameter (M30 tex), ta från diagram. 
 d1 = 0.040129 #skruvens inre diameter, ta från diagram
 Lk = 2*tf #klämlängd, se bild i intruktion
-lg = d*2 + 0.025  #gängade längden ändra beroende på skruv, Formel enligt iso standrard för skruva >200mm
-l1 = Ls-lg     # Ogängade skaftlängden
-l2 = Lk - l1   #Gängade längden inom klämlängden
+#lg = d*2 + 0.025  #gängade längden ändra beroende på skruv, Formel enligt iso standrard för skruva >200mm
+#l1 = Ls-lg     # Ogängade skaftlängden
+#l2 = Lk - l1   #Gängade längden inom klämlängden
 P_skruv = 0.0045   #Delning
 d_medel = 0.042077   #medeldiameter
 
@@ -225,7 +225,7 @@ A_skruv_inre = (np.pi*d1**2)/4   #inre tvärsnittsarea (gänga)
 #print("Cgängad(MN/m): ", cg*1e-6, "Cogängad(MN/m): ", co*1e-6)
 
 
-cs_inverse = Lk/(E_standard*A_skruv)     #Deformationen av skruven (delta_S) i hylsan
+cs_inverse = Lk/(E_standard*A_skruv)     #Deformationen av skruven (delta_S) i hylsan, nu bara delen i hylsan
 
 
 cs = 1/cs_inverse  #skruv styvhet
@@ -252,7 +252,7 @@ print("minsta förspänning", F_0_min * 1e-3, "kN")
 #kategori 5, (tryckbrickor, anliggningsytor)
 #0.4-1.6 Ra, väljer att använda Ra = 1.6 mikrometer (mer säkerhet)
 
-#detta ger H = 6.5 mikrometer
+#detta ger H = 6.4 mikrometer
 
 
 #kategori 6 för gängorna
