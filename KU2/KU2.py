@@ -192,7 +192,7 @@ dh = 0.048 #beror på skruvkuv, håldiameter frigående.
 E_standard = 210e9
 Es = 210e9 #E_modul skruv
 Ek = 210e9 #E-modul hylsa
-Ls = 0.4 #Skruvskaftets totala längd
+#Ls = 0.4 #Skruvskaftets totala längd
 d = 0.045 #skuvens nominella diameter (M30 tex), ta från diagram. 
 d1 = 0.040129 #skruvens inre diameter, ta från diagram
 Lk = 2*tf #klämlängd, se bild i intruktion
@@ -205,31 +205,47 @@ d_medel = 0.042077   #medeldiameter
 
 D_A = min(bf, (np.pi * dd) / nb) #Minsta  utrymme, radielt eller tvärled, enligt presentation
 
-x1 = (Lk*dw/(Lk+dw)**2)**(1/3) #enligt boken för genomgående skruv
-x2 = (Lk*dw/D_A**2)**(1/3)
+L_fl = tf   # i stället för Lk = 2*tf i A_ekv-beräkningen
 
+x1 = (L_fl*dw/(L_fl+dw)**2)**(1/3)
+x2 = (L_fl*dw/D_A**2)**(1/3)
 
+"""
 if D_A <= dw:  #if sats för rätt fall av beräkning för tvärsnittsarean, enligt boken. 
     A_ekv = (np.pi/4)*(D_A**2 - dh**2)
 elif D_A < (Lk + dw):
     A_ekv = (np.pi/4)*(dw**2 - dh**2) + (np.pi/8)*(D_A - dw)*dw*((x2 + 1)**2 - 1)
 else:  # D_A >= Lk + dw
     A_ekv = (np.pi/4)*(dw**2 - dh**2) + (np.pi/8)*Lk*dw*((x1 + 1)**2 - 1)
+"""
 
+if D_A <= dw:
+    A_ekv = (np.pi/4)*(D_A**2 - dh**2)
+elif D_A < (L_fl + dw):
+    A_ekv = (np.pi/4)*(dw**2 - dh**2) + (np.pi/8)*(D_A - dw)*dw*((x2 + 1)**2 - 1)
+else:
+    A_ekv = (np.pi/4)*(dw**2 - dh**2) + (np.pi/8)*L_fl*dw*((x1 + 1)**2 - 1)
 
-A_skruv = (np.pi*d**2)/4  #Nominell tvärsnittarea
-A_skruv_inre = (np.pi*d1**2)/4   #inre tvärsnittsarea (gänga)
+A_skruv = (np.pi*(d**2))/4  #Nominell tvärsnittarea
+#A_skruv_inre = (np.pi*d1**2)/4   #inre tvärsnittsarea (gänga)
 
 #cg = Es*A_skruv_inre/(l2)
 #co = Es*A_skruv/l1
 #print("Cgängad(MN/m): ", cg*1e-6, "Cogängad(MN/m): ", co*1e-6)
 
 
-cs_inverse = Lk/(E_standard*A_skruv)     #Deformationen av skruven (delta_S) i hylsan, nu bara delen i hylsan
+cs_inverse = L_fl/(E_standard*A_skruv)   + L_fl/(E_standard*A_skruv)  #Deformationen av skruven (delta_S) i hylsan, nu bara delen i hylsan
+
+cs = 1/cs_inverse  
+
+c_fl = Ek * A_ekv / L_fl      #styvhet för en fläns
+ck = 1/(1/c_fl + 1/c_fl)      #serie av två flänsar (= c_fl/2)
 
 
-cs = 1/cs_inverse  #skruv styvhet
-ck = (Ek * A_ekv) / Lk     #Hylsa styvhet. 
+Cs_target = 1040e6
+A_krav = Cs_target * Lk / E_standard
+d_krav = np.sqrt(4*A_krav/np.pi)
+print(f"Cs={Cs_target*1e-6:.0f} MN/m kräver A={A_krav*1e3:.3f}e-3 m², d={d_krav*1e3:.2f} mm")
 print("systemstyvheter", cs*1e-6, ck*1e-6)
 #För att undvika gladd vill vi ha Fk>0  
 
