@@ -220,16 +220,13 @@ else:  # D_A >= Lk + dw
 A_skruv = (np.pi*d**2)/4  #Nominell tvärsnittarea
 A_skruv_inre = (np.pi*d1**2)/4   #inre tvärsnittsarea (gänga)
 
-cg = Es*A_skruv_inre/(l2)
-co = Es*A_skruv/l1
-print("Cgängad(MN/m): ", cg*1e-6, "Cogängad(MN/m): ", co*1e-6)
+#cg = Es*A_skruv_inre/(l2)
+#co = Es*A_skruv/l1
+#print("Cgängad(MN/m): ", cg*1e-6, "Cogängad(MN/m): ", co*1e-6)
 
-#delta_huvud = 0.4*d1/(E_standard*A_skruv)   #Deformation enligt VDI
-#delta_mutter = 0.5*d1/(E_standard*A_skruv_inre) + 0.4*d1/(E_standard*A_skruv)   #deformation enligt vdi
-#+ delta_huvud + delta_mutter 
 
-cs_inverse = l1/(E_standard*A_skruv) + l2/(E_standard*A_skruv_inre)  #Deformationen av skruven (delta_S), serikopplas, gängad och icke gängad del. 
-#Första är för ogängade delen och dens area, andra är för gängade delen och dens area. 
+cs_inverse = Lk/(E_standard*A_skruv)     #Deformationen av skruven (delta_S) i hylsan
+
 
 cs = 1/cs_inverse  #skruv styvhet
 ck = (Ek * A_ekv) / Lk     #Hylsa styvhet. 
@@ -254,12 +251,18 @@ print("minsta förspänning", F_0_min * 1e-3, "kN")
 #H = 4 Ra
 #kategori 5, (tryckbrickor, anliggningsytor)
 #0.4-1.6 Ra, väljer att använda Ra = 1.6 mikrometer (mer säkerhet)
+
 #detta ger H = 6.5 mikrometer
 
 
+#kategori 6 för gängorna
+#1.6 - 3.2 Ra, väljer att använda rA = 3.2 mikrometer
+
+#Detta ger H = 12.8 mikrometer
+
 # Total sättning i meter
 #använder sättningen för endast axialbelastning, pga beräknar för förspänningen
-delta_pl = (4e-6 + (2e-6)*5)  # [m]
+delta_pl = (4.5e-6 + (2e-6)*5)  # [m]
 
 # Sättningskompenserad förspänningskraft 
 F_0_ny = F_0_min + delta_pl * (ck * cs) / (ck + cs)
