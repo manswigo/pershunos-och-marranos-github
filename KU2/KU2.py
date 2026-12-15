@@ -241,11 +241,6 @@ cs = 1/cs_inverse
 c_fl = Ek * A_ekv / L_fl      #styvhet för en fläns
 ck = 1/(1/c_fl + 1/c_fl)      #serie av två flänsar (= c_fl/2)
 
-
-Cs_target = 1040e6
-A_krav = Cs_target * Lk / E_standard
-d_krav = np.sqrt(4*A_krav/np.pi)
-print(f"Cs={Cs_target*1e-6:.0f} MN/m kräver A={A_krav*1e3:.3f}e-3 m², d={d_krav*1e3:.2f} mm")
 print("systemstyvheter", cs*1e-6, ck*1e-6)
 #För att undvika gladd vill vi ha Fk>0  
 
